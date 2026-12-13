@@ -1,61 +1,58 @@
-# API-пайплайн: классификация отзывов с помощью LLM
+# LLM API Pipeline: Customer Review Classification
 
-Скрипт читает отзывы из CSV, отправляет их в языковую модель через API, получает ответ в формате JSON и сохраняет итоговые данные (тональность + тема) в отдельный CSV-файл.
+A Python script that reads customer reviews from a CSV file, sends them to a Large Language Model via an HTTP API, parses structured JSON responses, and exports sentiment and topic classifications to a new CSV file.
 
-Используется бесплатный сервис [BlockRun](https://blockrun.ai) (модель `nvidia/llama-4-maverick`), не требующий API-ключа и минимального пополнения баланса.
+Uses the [BlockRun](https://blockrun.ai) API (`nvidia/llama-4-maverick` model).
 
+## How It Works
 
-## Механизм работы
+1. Load input reviews from `input.csv`.
+2. Build a structured classification prompt for the LLM.
+3. Send the request via the chat completions API.
+4. Parse the returned JSON object (`sentiment` and `topic`).
+5. Write the classified results to `output.csv`.
 
-1. Загрузить входные данные из CSV.
-2. Сформировать запрос для языковой модели.
-3. Отправить запрос через API LLM.
-4. Получить структурированный JSON-ответ.
-5. Сохранить результат (тональность и тема отзыва) в CSV.
+## Task Definition
 
+Each review is classified into two fields:
 
-## Описание задачи
+- **Sentiment**: `positive`, `negative`, or `neutral`.
+- **Topic**: a concise 1–3 word summary of the review's subject (e.g., product, delivery, purchase quality).
 
-Задача — классификация отзывов:
+Example:
 
-- **Тональность**: `positive`, `negative` или `neutral`.
-- **Тема отзыва**: краткая формулировка (1–3 слова), отражающая суть обращения (например, «товар», «доставка», «качество покупки»).
+> *Input*: «Доставка задержалась и посылка пришла повреждённой.»  
+> *Output*: `sentiment`: `negative`, `topic`: `доставка`
 
-Пример обработки:
+## Project Structure
 
-> *Вход*: «Доставка задержалась и посылка пришла повреждённой.»  
-> *Выход*: `sentiment`: `negative`, `topic`: `доставка`
+- `input.csv` — input table containing a `review` column.
+- `pipeline.py` — main script that reads `input.csv`, calls the LLM API, and writes `output.csv`.
+- `output.csv` — generated output table with `review`, `sentiment`, and `topic` columns.
+- `demonstration_of_working.mp4` — video demonstration of the pipeline in action.
+- `README.md` — project documentation.
 
+## Usage
 
-
-## Структура проекта
-
-- **input.csv** – таблица с колонкой `review`, содержащая отзывы для анализа.
-- **pipeline.py** – скрипт, читающий `input.csv`, вызывающий LLM через API и записывающий результат в `output.csv`.
-- **output.csv** – итоговый файл с тремя колонками: `review`, `sentiment`, `topic`. Генерируется при успешном выполнении скрипта.
-- **README.md** 
-
-
-## Инструкция по запуску
-
-### Установка зависимостей
+### Install Dependencies
 
 ```bash
 pip install requests
 ```
 
-Поместите файл с отзывами input.csv в корень проекта.
-Файл должен иметь заголовок review и содержать отзывы в последующих строках (разделитель — запятая).
+### Run the Pipeline
 
-Выполните скрипт:
+Ensure `input.csv` is present in the project root with a `review` header column, then run:
 
-python pipeline.py
-
-После завершения работы в папке появится файл output.csv с результатами.
-
-
-## Пример входных данных input.csv 
 ```bash
+python pipeline.py
+```
+
+Once finished, the results will be saved to `output.csv`.
+
+## Example `input.csv`
+
+```csv
 review
 Очень нравится этот товар! Работает именно так как описано.
 Доставка задержалась и посылка пришла повреждённой.
@@ -65,8 +62,10 @@ review
 Не понравилось товар совсем не соответствует описанию.
 Средний товар цена приемлемая но ожидал лучшего качества.
 ```
-## Пример выходных данных output.csv 
-```bash
+
+## Example `output.csv`
+
+```csv
 review,sentiment,topic
 Очень нравится этот товар! Работает именно так как описано.,positive,товар
 Доставка задержалась и посылка пришла повреждённой.,negative,доставка
